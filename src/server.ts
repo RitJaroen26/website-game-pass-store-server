@@ -1,19 +1,23 @@
 import type { Request, Response } from 'express';
 import express from 'express';
 import { AppError } from './utils/AppError.js';
-import purchaseRoutes from './routes/purchase.routes.js';
 import { errorHandler } from './middlewares/error.middleware.js';
+
+// Import routes
+import purchaseRoutes from './routes/purchase.routes.js';
+import authRoutes from './routes/auth.routes.js';
 
 const app = express();
 const PORT = 4000;
 
 app.use(express.json());
 
+app.use('/api/auth', authRoutes);
 app.use('/api/purchase', purchaseRoutes);
 
-app.get('/', (req: Request, res: Response) => {
-  res.send('สวัสดีครับ! ตอนนี้เรากำลังรัน Express.js ด้วย TypeScript 🚀');
-});
+// app.get('/', (req: Request, res: Response) => {
+//   res.send('สวัสดีครับ! ตอนนี้เรากำลังรัน Express.js ด้วย TypeScript 🚀');
+// });
 
 
 app.listen(PORT, () => {
