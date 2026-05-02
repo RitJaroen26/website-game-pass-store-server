@@ -6,6 +6,7 @@ import { errorHandler } from './middlewares/error.middleware.js';
 // Import routes
 import purchaseRoutes from './routes/purchase.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import walletRoutes from './routes/wallet.routes.js';
 
 const app = express();
 const PORT = 4000;
@@ -14,6 +15,7 @@ app.use(express.json());
 
 app.use('/api/auth', authRoutes);
 app.use('/api/purchase', purchaseRoutes);
+app.use('/api/wallet', walletRoutes);
 
 // app.get('/', (req: Request, res: Response) => {
 //   res.send('สวัสดีครับ! ตอนนี้เรากำลังรัน Express.js ด้วย TypeScript 🚀');
