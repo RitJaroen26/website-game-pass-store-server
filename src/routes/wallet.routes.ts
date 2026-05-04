@@ -1,8 +1,16 @@
 import { Router } from 'express';
 import { handleDeposit } from '../controllers/wallet.controller.js';
 import { requireAuth } from '../middlewares/auth.middleware.js';
+import multer from 'multer';
 
 const router = Router();
-router.post('/deposit', requireAuth, handleDeposit);
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 } 
+});
+
+// router.post('/deposit', requireAuth, handleDeposit);
+router.post('/deposit-slip', requireAuth, upload.single('slipImage'), handleDeposit);
 
 export default router;

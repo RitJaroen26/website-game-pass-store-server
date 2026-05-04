@@ -1,4 +1,5 @@
 import { prisma } from '../config/db.js';
+import { UserRepositoy } from '../repositories/user.repository.js';
 import { AppError } from '../utils/AppError.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -11,24 +12,14 @@ export class AuthService {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const newUser = await prisma.$transaction(async (tx) => {
-            const user = await tx.user.create({
-                data: {
-                    email,
-                    password: hashedPassword,
-                    wallet: {
-                        create: { balance: 0 }
-                    }
-                },
-                include: { wallet: true }
-            });
-            return user;
+            return await UserRepositoy.createUserWithWallet(email, hashedPassword, tx);
         });
 
         return newUser;
     }
 
     static async login(email: string, password: string) {
-        const user = await prisma.user.findUnique({ where: { email } });
+        const user = await UserRepositoy.findByEmail(email);
         if (!user) throw new AppError('อีเมลหรือรหัสผ่านไม่ถูกต้อง', 401);
 
         const isMatch = await bcrypt.compare(password, user.password);

@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import express from 'express';
+import cors from 'cors';
 import { AppError } from './utils/AppError.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 
@@ -9,6 +10,7 @@ import authRoutes from './routes/auth.routes.js';
 import walletRoutes from './routes/wallet.routes.js';
 
 const app = express();
+app.use(cors());
 const PORT = 4000;
 
 app.use(express.json());
