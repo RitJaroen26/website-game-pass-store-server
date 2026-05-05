@@ -2,7 +2,7 @@ import { prisma } from "../config/db.js";
 import { AppError } from "../utils/AppError.js";
 
 export class SlipService {
-    private static async verifyWithExternalAPI(fileBuffer: Buffer) {
+    private static async verifyWithExternalAPI(fileBuffer: Buffer, expectedAmount: number) {
         // const formData = new FormData();
         // const blob = new Blob([new Uint8Array(fileBuffer)], { type: 'image/jpeg' });
         // formData.append('files', blob, 'slip.jpg');
@@ -23,7 +23,7 @@ export class SlipService {
 
         return {
             transRef: "MOCK_REF_" + Date.now(), // จำลองเลขสลิปไม่ซ้ำกัน
-            amount: 100, // สมมติว่าลูกค้าโอนมา 100 บาท (แก้ตัวเลขเทสได้เลย)
+            amount: expectedAmount, // สมมติว่าลูกค้าโอนมา 100 บาท (แก้ตัวเลขเทสได้เลย)
             receiver: {
                 proxy: {
                     value: MY_PROMPTPAY // จำลองว่าโอนเข้าเบอร์เราถูกต้อง
@@ -32,16 +32,21 @@ export class SlipService {
         };
     }
 
-    static async processSlipDeposit(userId: string, fileBuffer: Buffer) {
-        const slipData = await this.verifyWithExternalAPI(fileBuffer);
+    static async processSlipDeposit(userId: string, fileBuffer: Buffer, amount: number) {
+        const slipData = await this.verifyWithExternalAPI(fileBuffer, amount);
 
         const transRef = slipData.transRef;
-        const amount = slipData.amount;
+        const slipAmount = slipData.amount;
         const receiver = slipData.receiver.proxy.value;
 
         const MY_PROMPTPAY = process.env.MY_PROMPTPAY || '0812345678';
+        
         if (receiver !== MY_PROMPTPAY) {
             throw new AppError('สลิปนี้ไม่ได้โอนเงินเข้าบัญชีของทางร้าน', 400);
+        }
+
+        if (slipAmount !== amount) {
+            throw new AppError(`ยอดเงินโอนในสลิป (${slipAmount}) ไม่ตรงกับที่ระบุ (${amount})`, 400);
         }
 
         return await prisma.$transaction(async (tx) => {

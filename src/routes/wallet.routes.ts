@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { handleDeposit } from '../controllers/wallet.controller.js';
+import { getWallet, handleDeposit } from '../controllers/wallet.controller.js';
 import { requireAuth } from '../middlewares/auth.middleware.js';
 import multer from 'multer';
 
@@ -11,6 +11,7 @@ const upload = multer({
 });
 
 // router.post('/deposit', requireAuth, handleDeposit);
+router.get('/', requireAuth, getWallet);
 router.post('/deposit-slip', requireAuth, upload.single('slipImage'), handleDeposit);
 
 export default router;

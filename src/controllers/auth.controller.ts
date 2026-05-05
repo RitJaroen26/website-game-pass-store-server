@@ -3,17 +3,29 @@ import { AuthService } from '../services/auth.service.js';
 import { catchAsync } from '../utils/catchAsync.js';
 
 export const register = catchAsync(async (req: Request, res: Response) => {
-    const { email, password } = req.body;
+    const { email, username, password } = req.body;
     if (!email || !password) return res.status(400).json({ message: 'กรุณากรอกอีเมลและรหัสผ่าน' });
 
-    const user = await AuthService.register(email, password);
+    if (!email || !username || !password) {
+        return res.status(400).json({ message: 'กรุณากรอกข้อมูลให้ครบถ้วน' });
+    }
+
+    const user = await AuthService.register(email, username, password);
 
     res.status(201).json({
         success: true,
         message: 'สมัครสมาชิกสำเร็จ',
+        // data: {
+        //     userId: user.id,
+        //     email: user.email
+        // }
         data: {
-            userId: user.id,
-            email: user.email
+            user: {
+                id: user.id,
+                email: user.email,
+                username: user.username,
+                role: user.role
+            }
         }
     });
 });
@@ -27,10 +39,21 @@ export const login = catchAsync(async (req: Request, res: Response) => {
     res.status(200).json({
         success: true,
         message: 'เข้าสู่ระบบสำเร็จ',
+        // data: {
+        //     userId: user.id,
+        //     email: user.email,
+        //     token
+        // }
         data: {
-            userId: user.id,
-            email: user.email,
-            token
+            token,
+            user: {
+                id: user.id,
+                email: user.email,
+                username: user.username,
+                role: user.role,
+                avatarUrl: user.avatarUrl,
+                isVarified: user.isVerified,
+            }
         }
     });
 });
