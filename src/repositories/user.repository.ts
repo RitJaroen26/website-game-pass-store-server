@@ -8,12 +8,13 @@ export class UserRepository {
         return await tx.user.findUnique({ where: { email } });
     }
 
-    static async createUserWithWallet(email: string, username: string, passwordHash: string, tx: TxClient | PrismaClient = prisma) {
+    static async createUserWithWallet(email: string, username: string, passwordHash: string, displayId: string, tx: TxClient | PrismaClient = prisma) {
         return await tx.user.create({
             data: {
                 email,
                 username,
                 password: passwordHash,
+                displayId: displayId,
                 wallet: {
                     create: { balance: 0 }
                 }

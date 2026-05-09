@@ -19,14 +19,23 @@ enum Role {
   ADMIN
 }
 
+enum UserTier {
+  MEMBER
+  SILVER
+  GOLD
+  ELITE
+}
+
 model User {
   id        String   @id @default(uuid())
+  displayId     String    @unique
   username      String    @unique
   email     String   @unique
   password  String 
   phoneNumber   String?   @unique
   avatarUrl     String?
   role          Role      @default(USER)
+  tier          UserTier  @default(MEMBER)
   isVerified    Boolean   @default(false)
   isBanned      Boolean   @default(false)
   lastLoginAt   DateTime?
@@ -84,6 +93,7 @@ enum OrderStatus {
 
 model Order {
   id        String      @id @default(uuid())
+  orderNumber String      @unique
   userId    String
   itemId    String
   amount    Decimal     @db.Decimal(10, 2)

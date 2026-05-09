@@ -10,7 +10,9 @@ export const register = catchAsync(async (req: Request, res: Response) => {
         return res.status(400).json({ message: 'กรุณากรอกข้อมูลให้ครบถ้วน' });
     }
 
-    const user = await AuthService.register(email, username, password);
+    const newDisplayId = `GL-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    const user = await AuthService.register(email, username, password, newDisplayId);
 
     res.status(201).json({
         success: true,
@@ -22,9 +24,11 @@ export const register = catchAsync(async (req: Request, res: Response) => {
         data: {
             user: {
                 id: user.id,
+                displayId: user.displayId,
                 email: user.email,
                 username: user.username,
-                role: user.role
+                role: user.role,
+                tier: user.tier
             }
         }
     });
@@ -48,9 +52,11 @@ export const login = catchAsync(async (req: Request, res: Response) => {
             token,
             user: {
                 id: user.id,
+                displayId: user.displayId,
                 email: user.email,
                 username: user.username,
                 role: user.role,
+                tier: user.tier,
                 avatarUrl: user.avatarUrl,
                 isVarified: user.isVerified,
             }

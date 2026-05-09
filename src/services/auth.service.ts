@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 export class AuthService {
-    static async register(email: string, username: string, password: string) {
+    static async register(email: string, username: string, password: string, displayId: string) {
         const existingUser = await prisma.user.findUnique({ where: { email } });
         if (existingUser) throw new AppError('อีเมลนี้ถูกใช้งานแล้ว', 400);
 
@@ -15,7 +15,7 @@ export class AuthService {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const newUser = await prisma.$transaction(async (tx) => {
-            return await UserRepository.createUserWithWallet(email, username, hashedPassword, tx);
+            return await UserRepository.createUserWithWallet(email, username, hashedPassword, displayId, tx);
         });
 
         return newUser;
